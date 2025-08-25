@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Salle d'attente - {{ room.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .waiting-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .waiting-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        padding: 3rem;
+        text-align: center;
+        color: white;
+        max-width: 500px;
+        width: 90%;
+        position: relative;
+        z-index: 10;
+    }
+    
+    .waiting-card.dark {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    
+    .meeting-info {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+    }
+    
+    .meeting-code {
+        font-family: 'Courier New', monospace;
+        font-size: 2rem;
+        font-weight: bold;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 12px;
+        display: inline-block;
+        margin: 1rem 0;
+    }
+    
+    .loading-animation {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s ease-in-out infinite;
+        margin: 1rem auto;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .floating-shapes {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    
+    .shape {
+        position: absolute;
+        opacity: 0.1;
+        animation: float 20s infinite linear;
+    }
+    
+    .shape.circle {
+        width: 100px;
+        height: 100px;
+        border: 2px solid white;
+        border-radius: 50%;
+    }
+    
+    .shape.square {
+        width: 80px;
+        height: 80px;
+        border: 2px solid white;
+        transform: rotate(45deg);
+    }
+    
+    .shape.triangle {
+        width: 0;
+        height: 0;
+        border-left: 50px solid transparent;
+        border-right: 50px solid transparent;
+        border-bottom: 86px solid white;
+    }
+    
+    @keyframes float {
+        0% {
+            transform: translateY(100vh) rotate(0deg);
+            opacity: 0;
+        }
+        10% {
+            opacity: 0.1;
+        }
+        90% {
+            opacity: 0.1;
+        }
+        100% {
+            transform: translateY(-100px) rotate(360deg);
+            opacity: 0;
+        }
+    }
+    
+    .btn-copy {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0.5rem;
+    }
+    
+    .btn-copy:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+    }
+    
+    .btn-leave {
+        background: rgba(239, 68, 68, 0.8);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0.5rem;
+    }
+    
+    .btn-leave:hover {
+        background: rgba(239, 68, 68, 1);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="waiting-container">
+    <!-- Formes flottantes décoratives -->
+    <div class="floating-shapes">
+        <div class="shape circle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="shape square" style="left: 20%; animation-delay: 5s;"></div>
+        <div class="shape triangle" style="left: 30%; animation-delay: 10s;"></div>
+        <div class="shape circle" style="left: 70%; animation-delay: 15s;"></div>
+        <div class="shape square" style="left: 80%; animation-delay: 20s;"></div>
+        <div class="shape triangle" style="left: 90%; animation-delay: 25s;"></div>
+    </div>
+    
+    <!-- Carte principale -->
+    <div class="waiting-card">
+        <div class="mb-6">
+            <h1 class="text-4xl font-bold mb-4">🚪 Salle d'attente</h1>
+            <p class="text-xl opacity-90">
+                Vous êtes en attente d'approbation pour rejoindre la réunion
+            </p>
+        </div>
+        
+        <!-- Informations de la réunion -->
+        <div class="meeting-info">
+            <h2 class="text-2xl font-semibold mb-3">{{ room.name }}</h2>
+            {% if room.description %}
+            <p class="opacity-80 mb-3">{{ room.description }}</p>
+            {% endif %}
+            
+            <div class="text-sm opacity-70 mb-3">
+                <div>👤 Créé par: {{ room.created_by.get_full_name|default:room.created_by.username }}</div>
+                {% if room.scheduled_at %}
+                <div>📅 Planifiée: {{ room.scheduled_at|date:"d/m/Y H:i" }}</div>
+                <div>⏱️ Durée: {{ room.duration }} minutes</div>
+                {% endif %}
+            </div>
+            
+            <div class="meeting-code" id="meetingCode">{{ room.meeting_code }}</div>
+            
+            <div class="text-sm opacity-70">
+                Code de réunion à partager
+            </div>
+        </div>
+        
+        <!-- Animation de chargement -->
+        <div class="mb-6">
+            <div class="loading-animation"></div>
+            <p class="text-lg">En attente d'approbation par le modérateur...</p>
+        </div>
+        
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button class="btn-copy" onclick="copyMeetingCode()">
+                📋 Copier le code
+            </button>
+            <button class="btn-copy" onclick="copyMeetingLink()">
+                🔗 Copier le lien
+            </button>
+            <a href="{% url 'meet:home' %}" class="btn-leave">
+                🚪 Quitter
+            </a>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="mt-8 text-sm opacity-70">
+            <p>💡 Le modérateur de la réunion doit vous approuver pour que vous puissiez rejoindre.</p>
+            <p>📱 Vous pouvez partager le code de réunion avec d'autres participants.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Copier le code de réunion
+function copyMeetingCode() {
+    const code = document.getElementById('meetingCode').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+        showNotification('Code copié dans le presse-papiers !', 'success');
+    });
+}
+
+// Copier le lien de la réunion
+function copyMeetingLink() {
+    const code = document.getElementById('meetingCode').textContent;
+    const url = `${window.location.origin}/meet/${code}/`;
+    navigator.clipboard.writeText(url).then(() => {
+        showNotification('Lien copié dans le presse-papiers !', 'success');
+    });
+}
+
+// Afficher une notification
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${
+        type === 'success' ? 'bg-green-500' : 'bg-blue-500'
+    }`;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+// Vérifier périodiquement si l'utilisateur a été approuvé
+function checkApprovalStatus() {
+    // Ici, vous pourriez implémenter une vérification WebSocket
+    // ou une requête AJAX pour vérifier le statut
+    console.log('Vérification du statut d\'approbation...');
+}
+
+// Vérifier toutes les 5 secondes
+setInterval(checkApprovalStatus, 5000);
+
+// Gestion du thème
+function updateTheme() {
+    const isDark = document.body.classList.contains('dark');
+    const waitingCard = document.querySelector('.waiting-card');
+    
+    if (isDark) {
+        waitingCard.classList.add('dark');
+    } else {
+        waitingCard.classList.remove('dark');
+    }
+}
+
+// Observer les changements de thème
+const observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(mutation) {
+        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+            updateTheme();
+        }
+    });
+});
+
+observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ['class']
+});
+
+// Initialiser le thème
+updateTheme();
+</script>
+{% endblock %}

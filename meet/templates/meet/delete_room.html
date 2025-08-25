@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supprimer la réunion - VisioConf Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 1; }
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 117, 125, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Particules flottantes -->
+    <div class="floating-particles">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 6s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 7s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 8s;"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="glass-card p-4 mb-8">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="{% url 'meet:home' %}" class="text-white text-2xl font-bold flex items-center">
+                <i class="fas fa-video mr-3"></i>
+                VisioConf Pro
+            </a>
+            <a href="{% url 'meet:home' %}" class="text-white hover:text-blue-200 transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Retour à l'accueil
+            </a>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <div class="max-w-2xl mx-auto px-4">
+        <div class="glass-card p-8 text-center">
+            <!-- Icône d'avertissement -->
+            <div class="mb-6">
+                <i class="fas fa-exclamation-triangle text-6xl text-yellow-400 mb-4"></i>
+            </div>
+            
+            <!-- Titre -->
+            <h1 class="text-3xl font-bold text-white mb-4">
+                Supprimer la réunion
+            </h1>
+            
+            <!-- Détails de la réunion -->
+            <div class="bg-red-900/30 p-6 rounded-lg mb-8 border border-red-500/50">
+                <h2 class="text-xl font-semibold text-white mb-2">
+                    {{ room.name }}
+                </h2>
+                <p class="text-red-200 mb-2">
+                    <i class="fas fa-code mr-2"></i>
+                    Code: {{ room.meeting_code }}
+                </p>
+                {% if room.description %}
+                    <p class="text-red-200">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        {{ room.description }}
+                    </p>
+                {% endif %}
+            </div>
+            
+            <!-- Message d'avertissement -->
+            <div class="bg-yellow-900/30 p-4 rounded-lg mb-8 border border-yellow-500/50">
+                <p class="text-yellow-200">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <strong>Attention !</strong> Cette action est irréversible. 
+                    Tous les participants seront déconnectés et toutes les données seront perdues.
+                </p>
+            </div>
+            
+            <!-- Boutons d'action -->
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button type="submit" class="btn-danger text-white px-8 py-3 rounded-lg font-semibold">
+                        <i class="fas fa-trash mr-2"></i>
+                        Confirmer la suppression
+                    </button>
+                    <a href="{% url 'meet:home' %}" class="btn-secondary text-white px-8 py-3 rounded-lg font-semibold">
+                        <i class="fas fa-times mr-2"></i>
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-white/70 mt-16 pb-8">
+        <p>&copy; 2024 VisioConf Pro - Plateforme de visioconférence professionnelle</p>
+    </footer>
+</body>
+</html>
